@@ -4,6 +4,19 @@ Odoo 16 向け OCA 準拠アドオン開発環境です。
 
 > **AI に使い方を相談する場合**: 詳細な仕様は実装ファイル（`scripts/`、`Dockerfile`、`docker-compose.yml`）を正としています。AI に手順やコマンドを聞く際は [`START_WITH_AI_SUPPORT.md`](START_WITH_AI_SUPPORT.md) を参照してください。
 
+## はじめかた（アドオンの配置）
+
+`addons/` 配下に開発・テスト対象の OCA リポジトリを `git clone` してスタートします（すでに取得済みの場合は `git pull` で最新化してください）。
+
+```powershell
+# 例: OCA/contract (16.0) を取得する場合
+git clone -b 16.0 [https://github.com/OCA/contract.git](https://github.com/OCA/contract.git) addons/contract
+
+```
+
+配置構造は `addons/<repo_name>/<module_name>/__manifest__.py` となります。
+※ `addons/` 配下は `.gitignore` で除外されているため、この開発キットのリポジトリには追跡されません。
+
 ## ディレクトリ構成
 
 ```text
