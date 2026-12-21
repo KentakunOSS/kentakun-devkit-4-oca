@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - odoo-db-test:/var/lib/postgresql/data
+
+  odoo:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "8079:8069"
+    command: --limit-time-cpu 7200 --limit-time-real 7200
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo-data-test:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+
+volumes:
+  odoo-db-test:
+  odoo-data-test:
