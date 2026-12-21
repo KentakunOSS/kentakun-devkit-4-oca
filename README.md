@@ -1,67 +1,18 @@
-### `.env.example` 対象キー
+# odoo16_for_oca
 
-* `OCA_AUTHOR`
-* `OCA_MAINTAINERS`
-* `OCA_WEBSITE`
-* `OCA_ORG`
+Odoo 16 向け OCA 準拠アドオン開発環境です。
 
+> **AI に使い方を相談する場合**: 詳細な仕様は実装ファイル（`scripts/`、`Dockerfile`、`docker-compose.yml`）を正としています。AI に手順やコマンドを聞く際は [`START_WITH_AI_SUPPORT.md`](START_WITH_AI_SUPPORT.md) を参照してください。
 
-
-```dotenv
-OCA_AUTHOR=
-OCA_MAINTAINERS=
-OCA_WEBSITE=
-OCA_ORG=
-
-```
-
-### 実装と README.md の差分・不整合
-
-* `oca-lint` コマンドが実装されているが、README.md の目次および本文に記載がない。
-
-
-* README.md のコマンド例に `--org` と `--repo` の指定位置・表記の揺れがある（`oca-readme <module_name> --org your-org`、`--repo <repo_name>`）。
-
-
-* `oca-helper.py` は `HOST`、`USER`、`PASSWORD` を参照するが、`docker-compose.yml` の `environment` 定義と重複する。
-
-
-* `entrypoint-wrapper.sh` と `oca-scaffold.py` / `oca-helper.py` の `addons_path` 更新処理は同一仕様の重複実装。
-
-
-* `oca-scaffold.py` の `repo_name` 引数は絶対パス指定に対応し、未指定時は `repo` になる。
-
-
-
-### 修正版 README.md 案
-
-```markdown
-## 目次
-
-- [基本の使い方（社内・個人開発向け）](#基本の使い方社内個人開発向け)
-  - [ディレクトリ構成](#ディレクトリ構成)
-  - [初期設定と起動](#初期設定と起動)
-  - [リポジトリの配置と反映](#リポジトリの配置と反映)
-  - [モジュールの作成とテスト](#モジュールの作成とテスト)
-- [OCA 提出向けワークフロー](#oca-提出向けワークフロー)
-  - [README.rst の生成](#readme-rst-の生成)
-  - [翻訳テンプレート（.pot）の出力](#翻訳テンプレートpotの出力)
-  - [pre-commit 検証（oca-lint）](#pre-commit-検証oca-lint)
-  - [提出前の確認ポイント](#提出前の確認ポイント)
-- [運用上の注意点](#運用上の注意点)
-
-## 基本の使い方（社内・個人開発向け）
-
-### ディレクトリ構成
+## ディレクトリ構成
 
 ```text
 odoo16_for_oca/
 ├── Dockerfile
 ├── docker-compose.yml
-├── .env
 ├── .env.example
-├── .gitignore
 ├── README.md
+├── START_WITH_AI_SUPPORT.md
 ├── scripts/
 │   ├── entrypoint-wrapper.sh
 │   ├── oca-scaffold.py
@@ -70,75 +21,59 @@ odoo16_for_oca/
     └── <repo_name>/
         └── <module_name>/
             └── __manifest__.py
-
 ```
 
-### 初期設定と起動
+## 初期設定と起動
 
-```powershell
-Copy-Item .env.example .env
-docker compose up -d --build
-docker compose ps
+1. 必要に応じて `.env.example` を `.env` にコピーし、設定を編集します（未作成でも動作します）。
 
-```
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   **設定可能な環境変数**
+
+   * `OCA_AUTHOR`: `__manifest__.py` の `author`（未設定時: `Odoo Community Association (OCA)`）
+   * `OCA_MAINTAINERS`: `__manifest__.py` の `maintainers`（カンマ区切り、未設定時: `[]`）
+   * `OCA_WEBSITE`: `__manifest__.py` の `website`（未設定時: `https://github.com/OCA/<repo_name>`）
+   * `OCA_ORG`: `oca-readme` の `--org` 既定値（未設定時: `OCA`）
+
+2. ビルドして起動します。
+
+   ```powershell
+   docker compose up -d --build
+   ```
 
 * Web UI: `http://localhost:8079`
 
-### リポジトリの配置と反映
+## リポジトリの配置と反映
 
-* 配置先: `addons/<repo_name>/<module_name>/__manifest__.py`
-* `addons_path` 再生成:
+* 配置ルール: `addons/<repo_name>/<module_name>/__manifest__.py`
+* `addons/` 配下に既存リポジトリを追加・配置した後は、再起動して `addons_path` へ反映します。
 
-```powershell
-docker compose restart odoo
-docker compose exec odoo grep "^addons_path" /etc/odoo/odoo.conf
+  ```powershell
+  docker compose restart odoo
+  ```
 
-```
+## 利用可能なコマンド
 
-### モジュールの作成とテスト
+コンテナ内で以下のコマンドが利用できます。最新の引数・オプションは各コマンドの `--help` で確認してください。
 
-```powershell
-docker compose exec odoo oca-scaffold <module_name> [repo_name] [--summary "Summary"]
-docker compose exec odoo oca-test <module_name> [--repo <repo_name>]
-
-```
-
-## OCA 提出向けワークフロー
-
-### README.rst の生成
+* `oca-scaffold`: モジュールひな形の作成
+* `oca-test`: 単体テスト・カバレッジ計測
+* `oca-readme`: `README.rst` の生成
+* `oca-pot`: 翻訳テンプレート（`.pot`）の出力
+* `oca-lint`: `pre-commit` 検証
 
 ```powershell
-docker compose exec odoo oca-readme <module_name> [--repo <repo_name>] [--org <org_name>]
-
+docker compose exec odoo oca-scaffold --help
+docker compose exec odoo oca-test --help
+docker compose exec odoo oca-readme --help
+docker compose exec odoo oca-pot --help
+docker compose exec odoo oca-lint --help
 ```
-
-### 翻訳テンプレート（.pot）の出力
-
-```powershell
-docker compose exec odoo oca-pot <module_name> [--repo <repo_name>]
-
-```
-
-### pre-commit 検証（oca-lint）
-
-```powershell
-docker compose exec odoo oca-lint <module_name> [--repo <repo_name>] [--fix]
-
-```
-
-### 提出前の確認ポイント
-
-* 重複モジュール名がある場合は `--repo <repo_name>` を指定する。
-* `oca-test`、`oca-readme`、`oca-pot`、`oca-lint` の終了コードを確認する。
 
 ## 運用上の注意点
 
-* `.env` 変更時は `docker compose up -d` を実行する。
-* ボリューム削除を伴う初期化は `docker compose down -v` を実行する。
-* `OCA/maintainer-tools` と `pre-commit` は `/opt/oca-tools`、`/opt/oca-pre-commit` に配置されている。
-
-
-
-```
-
-```
+* **`.env` 変更時**: `docker compose restart odoo` ではなく `docker compose up -d` で再反映してください。
+* **完全初期化**: DB・filestore のボリュームごと削除する場合は `docker compose down -v` を実行します。
