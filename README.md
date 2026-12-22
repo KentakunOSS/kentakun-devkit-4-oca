@@ -10,7 +10,7 @@ Odoo 16 向け OCA 準拠アドオン開発環境です。
 
 ```powershell
 # 例: OCA/contract (16.0) を取得する場合
-git clone -b 16.0 [https://github.com/OCA/contract.git](https://github.com/OCA/contract.git) addons/contract
+git clone -b 16.0 https://github.com/OCA/contract.git addons/contract
 
 ```
 
