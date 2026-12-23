@@ -65,6 +65,11 @@ def main() -> int:
         default="",
         help="Short module summary (defaults to title-cased module name)",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing scaffold files if the destination already exists",
+    )
     args = parser.parse_args()
 
     module_name = args.module_name.strip()
@@ -85,7 +90,7 @@ def main() -> int:
         repo_slug = raw_repo.name
 
     module_dir = repo_dir / module_name
-    if module_dir.exists():
+    if module_dir.exists() and not args.force:
         print(f"Error: Destination already exists: {module_dir}", file=sys.stderr)
         return 1
 
