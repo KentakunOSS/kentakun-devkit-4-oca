@@ -99,6 +99,8 @@ def main() -> int:
     ).strip()
     raw_maintainers = os.environ.get("OCA_MAINTAINERS", "").strip()
     maintainers = [m.strip() for m in raw_maintainers.split(",") if m.strip()]
+    raw_contributors = os.environ.get("OCA_CONTRIBUTORS", "").strip()
+    contributors = [c.strip() for c in raw_contributors.split(",") if c.strip()]
     website = os.environ.get(
         "OCA_WEBSITE", f"https://github.com/OCA/{repo_slug}"
     ).strip()
@@ -162,11 +164,14 @@ def main() -> int:
 
     description_rst = f"{human_title}.\n"
     usage_rst = "To use this module, you need to:\n\n#. Go to ...\n"
-    first_author = author.split(",")[0].strip()
-    if first_author and "Odoo Community Association" not in first_author:
-        contributors_rst = f"* {first_author}\n"
+    if contributors:
+        contributors_rst = "".join(f"* {c}\n" for c in contributors)
     else:
-        contributors_rst = "* Your Name <your.email@example.com>\n"
+        first_author = author.split(",")[0].strip()
+        if first_author and "Odoo Community Association" not in first_author:
+            contributors_rst = f"* {first_author}\n"
+        else:
+            contributors_rst = "* Your Name <your.email@example.com>\n"
 
     write_text(module_dir / "__init__.py", root_init)
     write_text(module_dir / "__manifest__.py", manifest_content)
